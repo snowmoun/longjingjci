@@ -240,8 +240,23 @@ select {
   overflow: hidden;
 }
 
+.poster-export-holder {
+  position: fixed;
+  left: -12000px;
+  top: 0;
+  width: 1024px;
+  min-height: 721px;
+  pointer-events: none;
+}
+
+.poster-export-holder .poster {
+  position: relative;
+  transform: none !important;
+}
+
 .poster {
   width: 1024px;
+  min-height: 721px;
   height: 721px;
   background: #d7eef8;
   padding: 12px;
@@ -353,13 +368,21 @@ select {
 
 .poster[data-count="4"] .poster-events,
 .poster[data-count="5"] .poster-events,
-.poster[data-count="6"] .poster-events {
+.poster[data-count="6"] .poster-events,
+.poster[data-count="7"] .poster-events,
+.poster[data-count="8"] .poster-events,
+.poster[data-count="9"] .poster-events,
+.poster[data-count="10"] .poster-events {
   padding-bottom: 96px;
 }
 
 .poster[data-count="4"] .poster-anniv,
 .poster[data-count="5"] .poster-anniv,
-.poster[data-count="6"] .poster-anniv {
+.poster[data-count="6"] .poster-anniv,
+.poster[data-count="7"] .poster-anniv,
+.poster[data-count="8"] .poster-anniv,
+.poster[data-count="9"] .poster-anniv,
+.poster[data-count="10"] .poster-anniv {
   width: 130px;
   right: 28px;
   bottom: 10px;
@@ -367,26 +390,72 @@ select {
 
 .poster[data-count="4"] .poster-title,
 .poster[data-count="5"] .poster-title,
-.poster[data-count="6"] .poster-title {
+.poster[data-count="6"] .poster-title,
+.poster[data-count="7"] .poster-title,
+.poster[data-count="8"] .poster-title,
+.poster[data-count="9"] .poster-title,
+.poster[data-count="10"] .poster-title {
   margin: 14px 0 8px;
   font-size: 46px;
 }
 
 .poster[data-count="4"] .poster-event-title,
 .poster[data-count="5"] .poster-event-title,
-.poster[data-count="6"] .poster-event-title {
+.poster[data-count="6"] .poster-event-title,
+.poster[data-count="7"] .poster-event-title,
+.poster[data-count="8"] .poster-event-title,
+.poster[data-count="9"] .poster-event-title,
+.poster[data-count="10"] .poster-event-title {
   font-size: 26px;
 }
 
 .poster[data-count="4"] .poster-event-meta,
 .poster[data-count="5"] .poster-event-meta,
-.poster[data-count="6"] .poster-event-meta {
+.poster[data-count="6"] .poster-event-meta,
+.poster[data-count="7"] .poster-event-meta,
+.poster[data-count="8"] .poster-event-meta,
+.poster[data-count="9"] .poster-event-meta,
+.poster[data-count="10"] .poster-event-meta {
   font-size: 22px;
 }
 
 .poster[data-count="5"] .poster-event,
-.poster[data-count="6"] .poster-event {
-  padding: 6px 0 8px;
+.poster[data-count="6"] .poster-event,
+.poster[data-count="7"] .poster-event,
+.poster[data-count="8"] .poster-event,
+.poster[data-count="9"] .poster-event,
+.poster[data-count="10"] .poster-event {
+  padding: 4px 0 6px;
+}
+
+.poster[data-count="7"] .poster-events,
+.poster[data-count="8"] .poster-events,
+.poster[data-count="9"] .poster-events,
+.poster[data-count="10"] .poster-events {
+  padding-bottom: 88px;
+}
+
+.poster[data-count="7"] .poster-title,
+.poster[data-count="8"] .poster-title,
+.poster[data-count="9"] .poster-title,
+.poster[data-count="10"] .poster-title {
+  margin: 10px 0 6px;
+  font-size: 42px;
+}
+
+.poster[data-count="7"] .poster-event-title,
+.poster[data-count="8"] .poster-event-title,
+.poster[data-count="9"] .poster-event-title,
+.poster[data-count="10"] .poster-event-title {
+  font-size: 24px;
+}
+
+.poster[data-count="7"] .poster-event-meta,
+.poster[data-count="8"] .poster-event-meta,
+.poster[data-count="9"] .poster-event-meta,
+.poster[data-count="10"] .poster-event-meta {
+  margin-top: 4px;
+  font-size: 20px;
 }
 
 .deco {
@@ -478,6 +547,8 @@ select {
     position: relative;
     transform: none !important;
     width: 1024px;
+    height: auto !important;
+    min-height: 721px;
     padding: 0;
     background: white;
   }

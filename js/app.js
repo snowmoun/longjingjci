@@ -16,31 +16,62 @@ const MONTH_TITLES = [
   "十二月份活動",
 ];
 
+const POSTER_WIDTH = 1024;
+const POSTER_MIN_HEIGHT = 721;
+
 const SAMPLE = {
-  title: "五月份活動",
+  title: "一月份活動",
   defaultLocation: "本會會館",
   showAnniv: true,
   events: [
     {
-      date: "2026-05-07",
-      title: "第五次理事會",
+      date: "2027-01-01",
+      title: "壘球練習",
+      period: "早上",
+      time: "08:00",
+      location: "龍井壘球場",
+    },
+    {
+      date: "2027-01-03",
+      title: "大雅交接",
+      period: "下午",
+      time: "17:00",
+      location: "上野國際宴會廳",
+    },
+    {
+      date: "2027-01-04",
+      title: "第一次理事會",
       period: "晚上",
       time: "20:00",
       location: "本會會館",
     },
     {
-      date: "2026-05-07",
-      title: "第二次小小演說家籌備會",
-      period: "晚上",
-      time: "21:00",
-      location: "本會會館",
+      date: "2027-01-10",
+      title: "鳯山龍井壘球友誼賽",
+      period: "早上",
+      time: "09:00",
+      location: "中山大學棒球場",
     },
     {
-      date: "2026-05-07",
-      title: "第二次中區排球賽籌備會",
-      period: "晚上",
-      time: "21:30",
-      location: "本會會館",
+      date: "2027-01-16",
+      title: "東勢交接",
+      period: "下午",
+      time: "17:00",
+      location: "阿木大眾餐館喜宴館",
+    },
+    {
+      date: "2027-01-23",
+      title: "第一次會員大會",
+      period: "下午",
+      time: "16:00",
+      location: "清水成都",
+    },
+    {
+      date: "2027-01-30",
+      title: "后里交接",
+      period: "下午",
+      time: "17:00",
+      location: "東達極品美饌",
     },
   ],
 };
@@ -59,13 +90,46 @@ const els = {
 
 let state = loadState();
 
+function nextMonthDate() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth() + 1, 1);
+}
+
+function nextMonthTitle() {
+  return MONTH_TITLES[nextMonthDate().getMonth() + 1];
+}
+
+function nextMonthFirstDayIso() {
+  const next = nextMonthDate();
+  const year = next.getFullYear();
+  const month = String(next.getMonth() + 1).padStart(2, "0");
+  return `${year}-${month}-01`;
+}
+
 function emptyEvent() {
   return {
-    date: "",
+    date: nextMonthFirstDayIso(),
     title: "",
     period: "晚上",
     time: "20:00",
     location: state.defaultLocation || "本會會館",
+  };
+}
+
+function defaultPosterState() {
+  return {
+    title: nextMonthTitle(),
+    defaultLocation: "本會會館",
+    showAnniv: true,
+    events: [
+      {
+        date: nextMonthFirstDayIso(),
+        title: "",
+        period: "晚上",
+        time: "20:00",
+        location: "本會會館",
+      },
+    ],
   };
 }
 
@@ -76,7 +140,7 @@ function loadState() {
   } catch (err) {
     console.warn(err);
   }
-  return structuredClone(SAMPLE);
+  return defaultPosterState();
 }
 
 function saveState() {
@@ -129,6 +193,7 @@ function renderPoster() {
 
   if (!state.events.length) {
     els.previewEvents.innerHTML = `<p class="empty-events">請先新增活動</p>`;
+    layoutPoster();
     return;
   }
 
@@ -147,6 +212,7 @@ function renderPoster() {
       `;
     })
     .join("");
+  layoutPoster();
 }
 
 function escapeHtml(value) {
@@ -172,151 +238,63 @@ function syncFromEditor() {
   renderPoster();
 }
 
-function loadImage(src) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
-  });
-}
-
-function drawDecorations(ctx) {
-  ctx.save();
-  ctx.translate(1540, 10);
-  ctx.rotate((-28 * Math.PI) / 180);
-  [
-    [0, 36, "#d9dee2"],
-    [48, 16, "#7aa7c7"],
-    [76, 40, "#cfd3d6"],
-    [128, 48, "#f0d000"],
-  ].forEach(([y, h, color]) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(0, y, 620, h);
-  });
-  ctx.restore();
-
-  ctx.save();
-  ctx.translate(-80, 1288);
-  ctx.rotate((-28 * Math.PI) / 180);
-  [
-    [0, 40, "#d9dee2"],
-    [52, 14, "#7aa7c7"],
-    [78, 40, "#f0d000"],
-    [130, 48, "#c5c9cc"],
-  ].forEach(([y, h, color]) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(0, y, 420, h);
-  });
-  ctx.restore();
-}
-
-function drawPin(ctx, x, y, size) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(size / 24, size / 24);
-  ctx.fillStyle = "#e23b3b";
-  ctx.beginPath();
-  ctx.moveTo(12, 22);
-  ctx.bezierCurveTo(12, 22, 4, 13.2, 4, 8);
-  ctx.arc(12, 8, 8, Math.PI, 0, false);
-  ctx.bezierCurveTo(20, 13.2, 12, 22, 12, 22);
-  ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.arc(12, 8, 2.6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
 async function downloadPoster() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 2048;
-  canvas.height = 1442;
-  const ctx = canvas.getContext("2d");
-  const [shield, anniv] = await Promise.all([
-    loadImage("assets/logo-shield.png"),
-    loadImage("assets/logo-anniv.png"),
-  ]);
+  const button = document.getElementById("btn-download");
+  button.disabled = true;
+  const holder = document.createElement("div");
+  holder.className = "poster-export-holder";
 
-  ctx.fillStyle = "#d7eef8";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#147ab6";
-  ctx.fillRect(20, 20, canvas.width - 40, canvas.height - 40);
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(48, 48, canvas.width - 96, canvas.height - 96);
+  try {
+    await document.fonts.ready;
+    const poster = document.getElementById("poster");
+    layoutPoster();
+    const clone = poster.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.style.transform = "none";
+    holder.style.height = `${poster.offsetHeight}px`;
+    holder.appendChild(clone);
+    document.body.appendChild(holder);
 
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(56, 56, canvas.width - 112, canvas.height - 112);
-  ctx.clip();
-  drawDecorations(ctx);
-  ctx.restore();
+    const canvas = await html2canvas(clone, {
+      scale: 2,
+      backgroundColor: "#d7eef8",
+      useCORS: true,
+      logging: false,
+    });
 
-  ctx.drawImage(shield, 128, 92, 144, 152);
-  ctx.fillStyle = "#1b1b1b";
-  ctx.font = "bold 60px 'PingFang TC', 'Heiti TC', 'Noto Sans TC', sans-serif";
-  ctx.fillText("龍井國際青年商會", 292, 156);
-  ctx.font = "bold 30px 'PingFang TC', 'Heiti TC', 'Noto Sans TC', sans-serif";
-  ctx.fillText("LONG JING JUNIOR CHAMBER", 294, 202);
-
-  ctx.textAlign = "center";
-  ctx.font = "bold 112px 'PingFang TC', 'Heiti TC', 'Noto Sans TC', sans-serif";
-  ctx.fillText(state.title || "活動預告", canvas.width / 2, 340);
-  ctx.textAlign = "left";
-
-  const events = state.events.length ? state.events : [];
-  const compact = events.length > 3;
-  const startY = compact ? 400 : 430;
-  const rowH = compact ? 150 : 176;
-  const titleSize = compact ? 44 : 52;
-  const metaSize = compact ? 38 : 46;
-  events.forEach((event, index) => {
-    const y = startY + index * rowH;
-    const title = `${formatDateLabel(event.date)}${event.title || "未命名活動"}`;
-    ctx.font = `bold ${titleSize}px 'PingFang TC', 'Heiti TC', 'Noto Sans TC', sans-serif`;
-    ctx.fillStyle = "#1b1b1b";
-    ctx.fillText(title, 168, y);
-
-    ctx.font = `bold ${metaSize}px 'PingFang TC', 'Heiti TC', 'Noto Sans TC', sans-serif`;
-    ctx.fillText(formatTimeLabel(event), 168, y + 62);
-
-    const location = event.location || state.defaultLocation || "地點未定";
-    ctx.textAlign = "right";
-    ctx.fillText(location, 1880, y + 62);
-    ctx.textAlign = "left";
-    const locWidth = ctx.measureText(location).width;
-    drawPin(ctx, 1880 - locWidth - 46, y + 26, 38);
-
-    ctx.strokeStyle = "#147ab6";
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.moveTo(168, y + 92);
-    ctx.lineTo(1880, y + 92);
-    ctx.stroke();
-  });
-
-  if (state.showAnniv) {
-    const annivW = events.length > 3 ? 260 : 336;
-    const annivH = Math.round(annivW * (anniv.height / anniv.width));
-    const annivX = canvas.width - (events.length > 3 ? 56 : 68) - annivW;
-    const annivY = canvas.height - (events.length > 3 ? 20 : 24) - annivH;
-    ctx.drawImage(anniv, annivX, annivY, annivW, annivH);
+    const link = document.createElement("a");
+    const safeTitle = (state.title || "活動海報").replaceAll(/[\\/:*?"<>|]/g, "");
+    link.download = `${safeTitle}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  } finally {
+    holder.remove();
+    button.disabled = false;
   }
+}
 
-  const link = document.createElement("a");
-  const safeTitle = (state.title || "活動海報").replaceAll(/[\\/:*?"<>|]/g, "");
-  link.download = `${safeTitle}.png`;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
+function layoutPoster() {
+  const poster = document.getElementById("poster");
+  const frame = poster.querySelector(".poster-frame");
+  const decorations = [...frame.querySelectorAll(".deco")];
+  poster.style.height = `${POSTER_MIN_HEIGHT}px`;
+  decorations.forEach((deco) => {
+    deco.style.display = "none";
+  });
+  const extra = Math.max(0, frame.scrollHeight - frame.clientHeight);
+  decorations.forEach((deco) => {
+    deco.style.display = "";
+  });
+  poster.style.height = `${POSTER_MIN_HEIGHT + extra}px`;
+  fitPoster();
 }
 
 function fitPoster() {
   const stage = document.getElementById("poster-scale");
   const poster = document.getElementById("poster");
-  const scale = stage.clientWidth / 1024;
+  const scale = stage.clientWidth / POSTER_WIDTH;
   poster.style.transform = `scale(${scale})`;
-  stage.style.height = `${721 * scale}px`;
+  stage.style.height = `${poster.offsetHeight * scale}px`;
 }
 
 function bindEvents() {
@@ -345,12 +323,7 @@ function bindEvents() {
   });
 
   document.getElementById("btn-reset").addEventListener("click", () => {
-    state = {
-      title: "",
-      defaultLocation: "本會會館",
-      showAnniv: true,
-      events: [emptyEvent()],
-    };
+    state = defaultPosterState();
     saveState();
     renderEditor();
     renderPoster();
@@ -388,4 +361,5 @@ function bindEvents() {
 renderEditor();
 renderPoster();
 bindEvents();
-fitPoster();
+layoutPoster();
+document.fonts.ready.then(layoutPoster);
