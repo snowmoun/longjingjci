@@ -342,7 +342,7 @@ select {
   position: absolute;
   right: 34px;
   bottom: 12px;
-  width: 142px;
+  width: 168px;
   height: auto;
   z-index: 1;
 }
@@ -360,7 +360,7 @@ select {
 .poster[data-count="4"] .poster-anniv,
 .poster[data-count="5"] .poster-anniv,
 .poster[data-count="6"] .poster-anniv {
-  width: 112px;
+  width: 130px;
   right: 28px;
   bottom: 10px;
 }

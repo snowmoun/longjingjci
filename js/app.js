@@ -236,7 +236,7 @@ async function downloadPoster() {
   const ctx = canvas.getContext("2d");
   const [shield, anniv] = await Promise.all([
     loadImage("assets/logo-shield.png"),
-    loadImage("assets/logo-30.png"),
+    loadImage("assets/logo-anniv.png"),
   ]);
 
   ctx.fillStyle = "#d7eef8";
@@ -297,11 +297,11 @@ async function downloadPoster() {
   });
 
   if (state.showAnniv) {
-    if (events.length > 3) {
-      ctx.drawImage(anniv, 1688, 1188, 224, 172);
-    } else {
-      ctx.drawImage(anniv, 1608, 1148, 284, 218);
-    }
+    const annivW = events.length > 3 ? 260 : 336;
+    const annivH = Math.round(annivW * (anniv.height / anniv.width));
+    const annivX = canvas.width - (events.length > 3 ? 56 : 68) - annivW;
+    const annivY = canvas.height - (events.length > 3 ? 20 : 24) - annivH;
+    ctx.drawImage(anniv, annivX, annivY, annivW, annivH);
   }
 
   const link = document.createElement("a");
