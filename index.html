@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>活動海報產生器｜龍井國際青年商會</title>
+    <link rel="icon" href="assets/logo-shield.png" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <img src="assets/logo-shield.png" alt="龍井國際青年商會會徽" />
+        <div>
+          <p class="brand-kicker">LONG JING JUNIOR CHAMBER</p>
+          <h1>龍井國際青年商會</h1>
+          <p class="brand-sub">活動海報產生器</p>
+        </div>
+      </div>
+      <p class="header-note">填寫左側資料，右側會即時產生海報，可下載 PNG 或直接列印。</p>
+    </header>
+
+    <main class="layout">
+      <section class="panel editor" aria-labelledby="editor-title">
+        <div class="panel-head">
+          <h2 id="editor-title">編輯內容</h2>
+          <div class="panel-actions">
+            <button type="button" class="btn ghost" id="btn-sample">載入範例</button>
+            <button type="button" class="btn ghost" id="btn-reset">清空</button>
+          </div>
+        </div>
+
+        <form id="poster-form" autocomplete="off">
+          <fieldset>
+            <legend>海報標題</legend>
+            <label>
+              月份標題
+              <input type="text" id="field-title" maxlength="20" placeholder="五月份活動" />
+            </label>
+            <div class="row-2">
+              <label>
+                快速帶入月份
+                <select id="field-month">
+                  <option value="">自訂標題</option>
+                  <option value="1">一月份活動</option>
+                  <option value="2">二月份活動</option>
+                  <option value="3">三月份活動</option>
+                  <option value="4">四月份活動</option>
+                  <option value="5">五月份活動</option>
+                  <option value="6">六月份活動</option>
+                  <option value="7">七月份活動</option>
+                  <option value="8">八月份活動</option>
+                  <option value="9">九月份活動</option>
+                  <option value="10">十月份活動</option>
+                  <option value="11">十一月份活動</option>
+                  <option value="12">十二月份活動</option>
+                </select>
+              </label>
+              <label>
+                預設地點
+                <input type="text" id="field-location" maxlength="20" placeholder="本會會館" />
+              </label>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="field-show-anniv" checked />
+              顯示 30 週年標誌
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>活動列表</legend>
+            <div id="event-list" class="event-list"></div>
+            <button type="button" class="btn secondary" id="btn-add">＋ 新增活動</button>
+          </fieldset>
+        </form>
+      </section>
+
+      <section class="panel preview-panel" aria-labelledby="preview-title">
+        <div class="panel-head">
+          <h2 id="preview-title">海報預覽</h2>
+          <div class="panel-actions">
+            <button type="button" class="btn primary" id="btn-download">下載 PNG</button>
+            <button type="button" class="btn secondary" id="btn-print">列印</button>
+          </div>
+        </div>
+
+        <div class="preview-stage">
+          <div class="poster-scale" id="poster-scale">
+            <article class="poster" id="poster" aria-live="polite">
+              <div class="poster-frame">
+                <div class="deco deco-tr" aria-hidden="true"></div>
+                <div class="deco deco-bl" aria-hidden="true"></div>
+
+                <header class="poster-brand">
+                  <img src="assets/logo-shield.png" alt="" />
+                  <div>
+                    <p class="poster-org">龍井國際青年商會</p>
+                    <p class="poster-org-en">LONG JING JUNIOR CHAMBER</p>
+                  </div>
+                </header>
+
+                <h2 class="poster-title" id="preview-heading">五月份活動</h2>
+                <div class="poster-events" id="preview-events"></div>
+
+                <img
+                  class="poster-anniv"
+                  id="preview-anniv"
+                  src="assets/logo-30.png"
+                  alt="龍井國際青年商會 30 週年"
+                />
+              </div>
+            </article>
+          </div>
+        </div>
+        <p class="preview-hint">下載的 PNG 為高解析度橫式海報，適合傳到 LINE 或列印。</p>
+      </section>
+    </main>
+
+    <template id="event-item-template">
+      <article class="event-card">
+        <div class="event-card-head">
+          <strong class="event-index">活動</strong>
+          <div class="event-card-actions">
+            <button type="button" class="icon-btn" data-move="up" aria-label="上移">↑</button>
+            <button type="button" class="icon-btn" data-move="down" aria-label="下移">↓</button>
+            <button type="button" class="icon-btn danger" data-remove aria-label="刪除">✕</button>
+          </div>
+        </div>
+        <div class="row-2">
+          <label>
+            日期
+            <input type="date" data-field="date" />
+          </label>
+          <label>
+            時間
+            <input type="time" data-field="time" />
+          </label>
+        </div>
+        <label>
+          活動名稱
+          <input type="text" data-field="title" maxlength="28" placeholder="第五次理事會" />
+        </label>
+        <div class="row-2">
+          <label>
+            時段
+            <select data-field="period">
+              <option value="早上">早上</option>
+              <option value="中午">中午</option>
+              <option value="下午">下午</option>
+              <option value="晚上">晚上</option>
+            </select>
+          </label>
+          <label>
+            地點
+            <input type="text" data-field="location" maxlength="20" placeholder="本會會館" />
+          </label>
+        </div>
+      </article>
+    </template>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>
