@@ -31,6 +31,7 @@ const SAMPLE = {
       period: "早上",
       time: "08:00",
       location: "龍井壘球場",
+      note: "",
     },
     {
       date: "2027-01-03",
@@ -38,6 +39,7 @@ const SAMPLE = {
       period: "下午",
       time: "17:00",
       location: "上野國際宴會廳",
+      note: "",
     },
     {
       date: "2027-01-04",
@@ -45,6 +47,7 @@ const SAMPLE = {
       period: "晚上",
       time: "20:00",
       location: "本會會館",
+      note: "",
     },
     {
       date: "2027-01-10",
@@ -52,6 +55,7 @@ const SAMPLE = {
       period: "早上",
       time: "09:00",
       location: "中山大學棒球場",
+      note: "",
     },
     {
       date: "2027-01-16",
@@ -59,6 +63,7 @@ const SAMPLE = {
       period: "下午",
       time: "17:00",
       location: "阿木大眾餐館喜宴館",
+      note: "",
     },
     {
       date: "2027-01-23",
@@ -66,6 +71,7 @@ const SAMPLE = {
       period: "下午",
       time: "16:00",
       location: "清水成都",
+      note: "待第一次理事會通過",
     },
     {
       date: "2027-01-30",
@@ -73,6 +79,7 @@ const SAMPLE = {
       period: "下午",
       time: "17:00",
       location: "東達極品美饌",
+      note: "",
     },
   ],
 };
@@ -117,6 +124,7 @@ function emptyEvent() {
     period: "晚上",
     time: "20:00",
     location: state.defaultLocation || "本會會館",
+    note: "",
   };
 }
 
@@ -125,7 +133,9 @@ function normalizeState(saved) {
     title: saved.title || "",
     defaultLocation: saved.defaultLocation || "本會會館",
     showAnniv: saved.showAnniv !== false,
-    events: Array.isArray(saved.events) ? saved.events : [],
+    events: Array.isArray(saved.events)
+      ? saved.events.map((event) => ({ ...event, note: event.note || "" }))
+      : [],
     notes: Array.isArray(saved.notes) ? saved.notes.map((note) => String(note || "")) : [],
   };
 }
@@ -143,6 +153,7 @@ function defaultPosterState() {
         period: "晚上",
         time: "20:00",
         location: "本會會館",
+        note: "",
       },
     ],
   };
@@ -181,9 +192,17 @@ function weekdayClass(isoDate) {
 }
 
 function formatDateHtml(isoDate) {
-  const label = escapeHtml(formatDateLabel(isoDate));
+  if (!isoDate) return "日期未定";
+  const date = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return "日期未定";
+  const month = date.getMonth() + 1;
+  const day = String(date.getDate()).padStart(2, "0");
+  const weekday = WEEKDAYS[date.getDay()];
   const cls = weekdayClass(isoDate);
-  return cls ? `<span class="poster-date ${cls}">${label}</span>` : label;
+  const weekdayHtml = cls
+    ? `<span class="poster-date ${cls}">${weekday}</span>`
+    : weekday;
+  return `${month}/${day}（${weekdayHtml}）`;
 }
 
 function formatTimeLabel(event) {
@@ -212,6 +231,7 @@ function renderEditor() {
     node.querySelector('[data-field="title"]').value = event.title;
     node.querySelector('[data-field="period"]').value = event.period;
     node.querySelector('[data-field="location"]').value = event.location;
+    node.querySelector('[data-field="note"]').value = event.note || "";
     els.eventList.appendChild(node);
   });
 
@@ -237,13 +257,14 @@ function renderPoster() {
       .map((event) => {
         const title = event.title || "未命名活動";
         const location = event.location || state.defaultLocation || "地點未定";
+        const note = (event.note || "").trim();
         return `
         <section class="poster-event">
-          <p class="poster-event-title">${formatDateHtml(event.date)}${escapeHtml(title)}</p>
-          <div class="poster-event-meta">
-            <span>${escapeHtml(formatTimeLabel(event))}</span>
-            <span class="poster-location">${pinSvg()}${escapeHtml(location)}</span>
-          </div>
+          <span class="poster-event-date">${formatDateHtml(event.date)}</span>
+          <span class="poster-event-name">${escapeHtml(title)}</span>
+          <span class="poster-event-time">${escapeHtml(formatTimeLabel(event))}</span>
+          <span class="poster-event-note">${escapeHtml(note)}</span>
+          <span class="poster-location">${pinSvg()}${escapeHtml(location)}</span>
         </section>
       `;
       })
@@ -276,6 +297,7 @@ function syncFromEditor() {
     period: card.querySelector('[data-field="period"]').value,
     time: card.querySelector('[data-field="time"]').value,
     location: card.querySelector('[data-field="location"]').value.trim(),
+    note: card.querySelector('[data-field="note"]').value.trim(),
   }));
   state.notes = [...els.noteList.querySelectorAll(".note-card")].map((card) =>
     card.querySelector('[data-field="note"]').value

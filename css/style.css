@@ -415,14 +415,25 @@ textarea {
 }
 
 .poster-event {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
   padding: 6px 0 8px;
   border-bottom: 3px solid var(--blue);
 }
 
-.poster-event-title {
-  margin: 0;
+.poster-event-date,
+.poster-event-name {
   font-size: 32px;
   font-weight: 800;
+}
+
+.poster-event-date,
+.poster-event-time {
+  white-space: nowrap;
+}
+
+.poster-event-name {
+  grid-column: 2 / 4;
 }
 
 .poster-date.is-saturday {
@@ -433,18 +444,23 @@ textarea {
   color: #d32f2f;
 }
 
-.poster-event-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.poster-event-time,
+.poster-event-note,
+.poster-location {
   margin-top: 6px;
   font-size: 28px;
   font-weight: 800;
 }
 
+.poster-event-note {
+  font-weight: 700;
+  min-width: 0;
+}
+
 .poster-location {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
 }
 
@@ -500,23 +516,44 @@ textarea {
   font-size: 46px;
 }
 
-.poster[data-count="4"] .poster-event-title,
-.poster[data-count="5"] .poster-event-title,
-.poster[data-count="6"] .poster-event-title,
-.poster[data-count="7"] .poster-event-title,
-.poster[data-count="8"] .poster-event-title,
-.poster[data-count="9"] .poster-event-title,
-.poster[data-count="10"] .poster-event-title {
+.poster[data-count="4"] .poster-event-date,
+.poster[data-count="4"] .poster-event-name,
+.poster[data-count="5"] .poster-event-date,
+.poster[data-count="5"] .poster-event-name,
+.poster[data-count="6"] .poster-event-date,
+.poster[data-count="6"] .poster-event-name,
+.poster[data-count="7"] .poster-event-date,
+.poster[data-count="7"] .poster-event-name,
+.poster[data-count="8"] .poster-event-date,
+.poster[data-count="8"] .poster-event-name,
+.poster[data-count="9"] .poster-event-date,
+.poster[data-count="9"] .poster-event-name,
+.poster[data-count="10"] .poster-event-date,
+.poster[data-count="10"] .poster-event-name {
   font-size: 26px;
 }
 
-.poster[data-count="4"] .poster-event-meta,
-.poster[data-count="5"] .poster-event-meta,
-.poster[data-count="6"] .poster-event-meta,
-.poster[data-count="7"] .poster-event-meta,
-.poster[data-count="8"] .poster-event-meta,
-.poster[data-count="9"] .poster-event-meta,
-.poster[data-count="10"] .poster-event-meta {
+.poster[data-count="4"] .poster-event-time,
+.poster[data-count="4"] .poster-event-note,
+.poster[data-count="4"] .poster-location,
+.poster[data-count="5"] .poster-event-time,
+.poster[data-count="5"] .poster-event-note,
+.poster[data-count="5"] .poster-location,
+.poster[data-count="6"] .poster-event-time,
+.poster[data-count="6"] .poster-event-note,
+.poster[data-count="6"] .poster-location,
+.poster[data-count="7"] .poster-event-time,
+.poster[data-count="7"] .poster-event-note,
+.poster[data-count="7"] .poster-location,
+.poster[data-count="8"] .poster-event-time,
+.poster[data-count="8"] .poster-event-note,
+.poster[data-count="8"] .poster-location,
+.poster[data-count="9"] .poster-event-time,
+.poster[data-count="9"] .poster-event-note,
+.poster[data-count="9"] .poster-location,
+.poster[data-count="10"] .poster-event-time,
+.poster[data-count="10"] .poster-event-note,
+.poster[data-count="10"] .poster-location {
   font-size: 22px;
 }
 
@@ -551,17 +588,29 @@ textarea {
   font-size: 42px;
 }
 
-.poster[data-count="7"] .poster-event-title,
-.poster[data-count="8"] .poster-event-title,
-.poster[data-count="9"] .poster-event-title,
-.poster[data-count="10"] .poster-event-title {
+.poster[data-count="7"] .poster-event-date,
+.poster[data-count="7"] .poster-event-name,
+.poster[data-count="8"] .poster-event-date,
+.poster[data-count="8"] .poster-event-name,
+.poster[data-count="9"] .poster-event-date,
+.poster[data-count="9"] .poster-event-name,
+.poster[data-count="10"] .poster-event-date,
+.poster[data-count="10"] .poster-event-name {
   font-size: 24px;
 }
 
-.poster[data-count="7"] .poster-event-meta,
-.poster[data-count="8"] .poster-event-meta,
-.poster[data-count="9"] .poster-event-meta,
-.poster[data-count="10"] .poster-event-meta {
+.poster[data-count="7"] .poster-event-time,
+.poster[data-count="7"] .poster-event-note,
+.poster[data-count="7"] .poster-location,
+.poster[data-count="8"] .poster-event-time,
+.poster[data-count="8"] .poster-event-note,
+.poster[data-count="8"] .poster-location,
+.poster[data-count="9"] .poster-event-time,
+.poster[data-count="9"] .poster-event-note,
+.poster[data-count="9"] .poster-location,
+.poster[data-count="10"] .poster-event-time,
+.poster[data-count="10"] .poster-event-note,
+.poster[data-count="10"] .poster-location {
   margin-top: 4px;
   font-size: 20px;
 }
