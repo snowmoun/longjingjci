@@ -61,7 +61,7 @@ const SAMPLE = {
     },
     {
       date: "2027-01-23",
-      title: "第一次會員大會",
+      title: "預定第一次會員大會",
       period: "下午",
       time: "16:00",
       location: "清水成都",
@@ -238,9 +238,83 @@ function syncFromEditor() {
   renderPoster();
 }
 
-async function downloadPoster() {
-  const button = document.getElementById("btn-download");
-  button.disabled = true;
+let pendingSave = null;
+
+function posterFileName() {
+  const safeTitle = (state.title || "活動海報").replaceAll(/[\\/:*?"<>|]/g, "");
+  return `${safeTitle}.png`;
+}
+
+function isMobileSave() {
+  return (
+    window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
+    /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+  );
+}
+
+function canvasToBlob(canvas) {
+  return new Promise((resolve, reject) => {
+    if (typeof canvas.toBlob === "function") {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error("無法產生圖片"));
+      }, "image/png");
+      return;
+    }
+
+    try {
+      const dataUrl = canvas.toDataURL("image/png");
+      const body = dataUrl.split(",", 2)[1];
+      const bytes = Uint8Array.from(atob(body), (char) => char.charCodeAt(0));
+      resolve(new Blob([bytes], { type: "image/png" }));
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+function triggerDownload(url, filename) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.rel = "noopener";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+function closeSaveSheet() {
+  const sheet = document.getElementById("save-sheet");
+  const image = document.getElementById("save-sheet-image");
+  sheet.hidden = true;
+  image.removeAttribute("src");
+  if (pendingSave?.url) URL.revokeObjectURL(pendingSave.url);
+  pendingSave = null;
+}
+
+function openSaveSheet(file, url) {
+  pendingSave = { file, url, filename: file.name };
+  const sheet = document.getElementById("save-sheet");
+  const image = document.getElementById("save-sheet-image");
+  image.src = url;
+  sheet.hidden = false;
+}
+
+async function sharePendingSave() {
+  if (!pendingSave) return;
+  const { file, url, filename } = pendingSave;
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  triggerDownload(url, filename);
+}
+
+async function renderPosterBlob() {
   const holder = document.createElement("div");
   holder.className = "poster-export-holder";
 
@@ -260,16 +334,38 @@ async function downloadPoster() {
       backgroundColor: "#d7eef8",
       useCORS: true,
       logging: false,
+      scrollX: 0,
+      scrollY: 0,
     });
 
-    const link = document.createElement("a");
-    const safeTitle = (state.title || "活動海報").replaceAll(/[\\/:*?"<>|]/g, "");
-    link.download = `${safeTitle}.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
+    return canvasToBlob(canvas);
   } finally {
     holder.remove();
+  }
+}
+
+async function downloadPoster() {
+  const button = document.getElementById("btn-download");
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = "產生中…";
+
+  try {
+    const blob = await renderPosterBlob();
+    const filename = posterFileName();
+    const file = new File([blob], filename, { type: "image/png" });
+    const url = URL.createObjectURL(blob);
+
+    if (isMobileSave()) {
+      openSaveSheet(file, url);
+      return;
+    }
+
+    triggerDownload(url, filename);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  } finally {
     button.disabled = false;
+    button.textContent = originalLabel;
   }
 }
 
@@ -352,6 +448,18 @@ function bindEvents() {
       console.error(err);
       alert("下載失敗，請重新整理後再試一次。");
     });
+  });
+
+  document.getElementById("btn-save-share").addEventListener("click", () => {
+    sharePendingSave().catch((err) => {
+      console.error(err);
+      alert("分享失敗，請長按圖片儲存。");
+    });
+  });
+  document.getElementById("btn-save-close").addEventListener("click", closeSaveSheet);
+  document.getElementById("btn-save-close-2").addEventListener("click", closeSaveSheet);
+  document.getElementById("save-sheet").addEventListener("click", (event) => {
+    if (event.target.id === "save-sheet") closeSaveSheet();
   });
 
   document.getElementById("btn-print").addEventListener("click", () => window.print());

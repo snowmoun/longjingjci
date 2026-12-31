@@ -242,11 +242,70 @@ select {
 
 .poster-export-holder {
   position: fixed;
-  left: -12000px;
+  left: 0;
   top: 0;
   width: 1024px;
   min-height: 721px;
   pointer-events: none;
+  z-index: -1;
+}
+
+.save-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 32, 48, 0.72);
+}
+
+.save-sheet[hidden] {
+  display: none;
+}
+
+.save-sheet-card {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: white;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.save-sheet-head,
+.save-sheet-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+
+.save-sheet-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.save-sheet-hint {
+  margin: 10px 0 12px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.save-sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #d7eef8;
+  -webkit-touch-callout: default;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
+.save-sheet-actions {
+  margin-top: 14px;
+  justify-content: flex-end;
 }
 
 .poster-export-holder .poster {
@@ -523,7 +582,8 @@ select {
   .site-header,
   .editor,
   .panel-head,
-  .preview-hint {
+  .preview-hint,
+  .save-sheet {
     display: none !important;
   }
 
