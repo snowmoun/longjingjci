@@ -23,6 +23,7 @@ const SAMPLE = {
   title: "一月份活動",
   defaultLocation: "本會會館",
   showAnniv: true,
+  notes: [],
   events: [
     {
       date: "2027-01-01",
@@ -82,10 +83,13 @@ const els = {
   location: document.getElementById("field-location"),
   showAnniv: document.getElementById("field-show-anniv"),
   eventList: document.getElementById("event-list"),
+  noteList: document.getElementById("note-list"),
   previewHeading: document.getElementById("preview-heading"),
   previewEvents: document.getElementById("preview-events"),
+  previewNotes: document.getElementById("preview-notes"),
   previewAnniv: document.getElementById("preview-anniv"),
   template: document.getElementById("event-item-template"),
+  noteTemplate: document.getElementById("note-item-template"),
 };
 
 let state = loadState();
@@ -116,11 +120,22 @@ function emptyEvent() {
   };
 }
 
+function normalizeState(saved) {
+  return {
+    title: saved.title || "",
+    defaultLocation: saved.defaultLocation || "本會會館",
+    showAnniv: saved.showAnniv !== false,
+    events: Array.isArray(saved.events) ? saved.events : [],
+    notes: Array.isArray(saved.notes) ? saved.notes.map((note) => String(note || "")) : [],
+  };
+}
+
 function defaultPosterState() {
   return {
     title: nextMonthTitle(),
     defaultLocation: "本會會館",
     showAnniv: true,
+    notes: [],
     events: [
       {
         date: nextMonthFirstDayIso(),
@@ -136,7 +151,7 @@ function defaultPosterState() {
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (saved && Array.isArray(saved.events)) return saved;
+    if (saved && Array.isArray(saved.events)) return normalizeState(saved);
   } catch (err) {
     console.warn(err);
   }
@@ -154,6 +169,21 @@ function formatDateLabel(isoDate) {
   const month = date.getMonth() + 1;
   const day = String(date.getDate()).padStart(2, "0");
   return `${month}/${day}（${WEEKDAYS[date.getDay()]}）`;
+}
+
+function weekdayClass(isoDate) {
+  if (!isoDate) return "";
+  const date = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return "";
+  if (date.getDay() === 6) return "is-saturday";
+  if (date.getDay() === 0) return "is-sunday";
+  return "";
+}
+
+function formatDateHtml(isoDate) {
+  const label = escapeHtml(formatDateLabel(isoDate));
+  const cls = weekdayClass(isoDate);
+  return cls ? `<span class="poster-date ${cls}">${label}</span>` : label;
 }
 
 function formatTimeLabel(event) {
@@ -184,6 +214,15 @@ function renderEditor() {
     node.querySelector('[data-field="location"]').value = event.location;
     els.eventList.appendChild(node);
   });
+
+  els.noteList.innerHTML = "";
+  state.notes.forEach((note, index) => {
+    const node = els.noteTemplate.content.firstElementChild.cloneNode(true);
+    node.dataset.index = String(index);
+    node.querySelector(".note-index").textContent = `備註 ${index + 1}`;
+    node.querySelector('[data-field="note"]').value = note;
+    els.noteList.appendChild(node);
+  });
 }
 
 function renderPoster() {
@@ -193,24 +232,28 @@ function renderPoster() {
 
   if (!state.events.length) {
     els.previewEvents.innerHTML = `<p class="empty-events">請先新增活動</p>`;
-    layoutPoster();
-    return;
-  }
-
-  els.previewEvents.innerHTML = state.events
-    .map((event) => {
-      const title = event.title || "未命名活動";
-      const location = event.location || state.defaultLocation || "地點未定";
-      return `
+  } else {
+    els.previewEvents.innerHTML = state.events
+      .map((event) => {
+        const title = event.title || "未命名活動";
+        const location = event.location || state.defaultLocation || "地點未定";
+        return `
         <section class="poster-event">
-          <p class="poster-event-title">${escapeHtml(formatDateLabel(event.date))}${escapeHtml(title)}</p>
+          <p class="poster-event-title">${formatDateHtml(event.date)}${escapeHtml(title)}</p>
           <div class="poster-event-meta">
             <span>${escapeHtml(formatTimeLabel(event))}</span>
             <span class="poster-location">${pinSvg()}${escapeHtml(location)}</span>
           </div>
         </section>
       `;
-    })
+      })
+      .join("");
+  }
+
+  const notes = state.notes.map((note) => note.trim()).filter(Boolean);
+  els.previewNotes.classList.toggle("is-hidden", notes.length === 0);
+  els.previewNotes.innerHTML = notes
+    .map((note) => `<p class="poster-note">※ ${escapeHtml(note)}</p>`)
     .join("");
   layoutPoster();
 }
@@ -234,6 +277,9 @@ function syncFromEditor() {
     time: card.querySelector('[data-field="time"]').value,
     location: card.querySelector('[data-field="location"]').value.trim(),
   }));
+  state.notes = [...els.noteList.querySelectorAll(".note-card")].map((card) =>
+    card.querySelector('[data-field="note"]').value
+  );
   saveState();
   renderPoster();
 }
@@ -411,8 +457,15 @@ function bindEvents() {
     renderPoster();
   });
 
+  document.getElementById("btn-add-note").addEventListener("click", () => {
+    state.notes.push("");
+    saveState();
+    renderEditor();
+    renderPoster();
+  });
+
   document.getElementById("btn-sample").addEventListener("click", () => {
-    state = structuredClone(SAMPLE);
+    state = normalizeState(structuredClone(SAMPLE));
     saveState();
     renderEditor();
     renderPoster();
@@ -435,6 +488,24 @@ function bindEvents() {
       [state.events[index - 1], state.events[index]] = [state.events[index], state.events[index - 1]];
     } else if (event.target.closest('[data-move="down"]') && index < state.events.length - 1) {
       [state.events[index + 1], state.events[index]] = [state.events[index], state.events[index + 1]];
+    } else {
+      return;
+    }
+    saveState();
+    renderEditor();
+    renderPoster();
+  });
+
+  els.noteList.addEventListener("click", (event) => {
+    const card = event.target.closest(".note-card");
+    if (!card) return;
+    const index = Number(card.dataset.index);
+    if (event.target.closest("[data-remove]")) {
+      state.notes.splice(index, 1);
+    } else if (event.target.closest('[data-move="up"]') && index > 0) {
+      [state.notes[index - 1], state.notes[index]] = [state.notes[index], state.notes[index - 1]];
+    } else if (event.target.closest('[data-move="down"]') && index < state.notes.length - 1) {
+      [state.notes[index + 1], state.notes[index]] = [state.notes[index], state.notes[index + 1]];
     } else {
       return;
     }

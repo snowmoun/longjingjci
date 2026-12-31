@@ -72,6 +72,12 @@
             <div id="event-list" class="event-list"></div>
             <button type="button" class="btn secondary" id="btn-add">＋ 新增活動</button>
           </fieldset>
+
+          <fieldset>
+            <legend>備註</legend>
+            <div id="note-list" class="note-list"></div>
+            <button type="button" class="btn secondary" id="btn-add-note">＋ 新增備註</button>
+          </fieldset>
         </form>
       </section>
 
@@ -100,7 +106,10 @@
                 </header>
 
                 <h2 class="poster-title" id="preview-heading">一月份活動</h2>
-                <div class="poster-events" id="preview-events"></div>
+                <div class="poster-body">
+                  <div class="poster-events" id="preview-events"></div>
+                  <div class="poster-notes" id="preview-notes"></div>
+                </div>
 
                 <img
                   class="poster-anniv"
@@ -154,6 +163,23 @@
             <input type="text" data-field="location" maxlength="20" placeholder="本會會館" />
           </label>
         </div>
+      </article>
+    </template>
+
+    <template id="note-item-template">
+      <article class="note-card">
+        <div class="event-card-head">
+          <strong class="note-index">備註</strong>
+          <div class="event-card-actions">
+            <button type="button" class="icon-btn" data-move="up" aria-label="上移">↑</button>
+            <button type="button" class="icon-btn" data-move="down" aria-label="下移">↓</button>
+            <button type="button" class="icon-btn danger" data-remove aria-label="刪除">✕</button>
+          </div>
+        </div>
+        <label>
+          備註內容
+          <textarea data-field="note" maxlength="80" rows="2" placeholder="例如：請準時出席"></textarea>
+        </label>
       </article>
     </template>
 
